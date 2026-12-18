@@ -3,9 +3,7 @@
     {
       "name": "windows-gcc-x64",
       "includePath": [
-        "${workspaceFolder}/**",
-        "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32L1xx/Include",
-        "${workspaceFolder}/Drivers/CMSIS/Core/Include"
+        "${workspaceFolder}/**"
       ],
       "defines": [
         "STM32L152xE"
