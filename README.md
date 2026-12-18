@@ -94,7 +94,29 @@ La fréquence HCLK est actualisée avec `SystemCoreClockUpdate()` de CMSIS aprè
 
 ## API
 
-### Configuration
+### RCC
+
+| Fonction | Rôle |
+|---|---|
+| `RCC_ACTIVATE_CLOCK(source)` | Active MSI, HSI, HSE ou PLL et attend que la source soit prête |
+| `RCC_SYSCLOCK_SELECT(source)` | Sélectionne MSI, HSI, HSE ou PLL comme horloge système |
+| `RCC_RANGE_MSI(range)` | Règle la MSI sur une plage de `0` à `6` |
+| `RCC_PLL_SELECT_SOURCE(source)` | Choisit HSI ou HSE comme source d'entrée de la PLL |
+| `RCC_PLL_SELECT_MUL(multiplicateur)` | Applique un multiplicateur PLL de `3`, `4`, `6`, `8`, `12`, `16`, `24`, `32` ou `48` |
+| `RCC_PLL_SELECT_DIV(diviseur)` | Applique un diviseur PLL de `2`, `3` ou `4` |
+| `RCC_PRESCALER_BUS(bus, diviseur)` | Configure les diviseurs AHB, APB1 ou APB2 |
+
+| Paramètre RCC | Valeurs |
+|---|---|
+| `source` | `MSI`, `HSI`, `HSE`, `PLL` |
+| `range` MSI | `0` : 65,536 kHz ; `1` : 131,072 kHz ; `2` : 262,144 kHz ; `3` : 524,288 kHz ; `4` : 1,048 MHz ; `5` : 2,097 MHz ; `6` : 4,194 MHz |
+| `bus` | `AHB`, `APB1`, `APB2` |
+| Diviseur AHB | `1`, `2`, `4`, `8`, `16`, `64`, `128`, `256`, `512` |
+| Diviseur APB1/APB2 | `1`, `2`, `4`, `8`, `16` |
+
+### GPIO
+
+#### Configuration GPIO
 
 | Fonction | Rôle |
 |---|---|
@@ -107,7 +129,7 @@ La fréquence HCLK est actualisée avec `SystemCoreClockUpdate()` de CMSIS aprè
 | `gpio_speedConfig(port, pin, vitesse)` | Règle la vitesse de sortie |
 | `gpio_lockConfig(port, pin)` | Verrouille la configuration jusqu'au prochain reset |
 
-### Lecture et écriture
+#### Lecture et écriture GPIO
 
 | Fonction | Rôle |
 |---|---|
@@ -117,7 +139,7 @@ La fréquence HCLK est actualisée avec `SystemCoreClockUpdate()` de CMSIS aprè
 | `gpio_togglePin(port, pin)` | Inverse l'état de la sortie |
 | `gpio_resetPort(port)` | Met toutes les sorties du port à 0 (la configuration est conservée) |
 
-### Valeurs des paramètres
+#### Valeurs des paramètres GPIO
 
 | Paramètre | Valeurs |
 |---|---|
@@ -130,6 +152,23 @@ La fréquence HCLK est actualisée avec `SystemCoreClockUpdate()` de CMSIS aprè
 | `vitesse` | `GPIO_SPEED_LOW`, `GPIO_SPEED_MEDIUM`, `GPIO_SPEED_HIGH`, `GPIO_SPEED_VERY_HIGH` |
 
 Les ports et les broches réellement disponibles dépendent du boîtier du microcontrôleur.
+
+### SysTick
+
+| Fonction | Rôle |
+|---|---|
+| `SysTick_ConfigTicks(ticks, source)` | Configure une interruption après `1` à `2^24` cycles |
+| `SysTick_Init1ms(source)` | Configure une période d'environ 1 ms |
+| `SysTick_DeInit()` | Arrête SysTick sans réinitialiser le compteur logiciel |
+| `SysTick_GetTick()` | Retourne le nombre d'interruptions écoulées |
+| `SysTick_IncrementTick()` | Incrémente le compteur depuis un gestionnaire SysTick personnalisé |
+| `SysTick_DelayMs(ms)` | Attend un nombre de millisecondes de façon bloquante |
+| `SysTick_Handler()` | Gestionnaire faible fourni par défaut ; incrémente automatiquement le compteur |
+
+| Paramètre SysTick | Valeurs |
+|---|---|
+| `source` | `SysTickClockAHB`, `SysTickClockAHBDiv8` |
+| Retour d'état | `SysTickOK`, `SysTickError` |
 
 ## À savoir avant d'utiliser le driver
 
