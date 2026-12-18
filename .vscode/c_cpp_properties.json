@@ -1,0 +1,23 @@
+{
+  "configurations": [
+    {
+      "name": "windows-gcc-x64",
+      "includePath": [
+        "${workspaceFolder}/**",
+        "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32L1xx/Include",
+        "${workspaceFolder}/Drivers/CMSIS/Core/Include"
+      ],
+      "defines": [
+        "STM32L152xE"
+      ],
+      "compilerPath": "C:/Users/gafar.ogunmola/AppData/Local/miniconda3/Library/bin/gcc.exe",
+      "cStandard": "${default}",
+      "cppStandard": "${default}",
+      "intelliSenseMode": "windows-gcc-x64",
+      "compilerArgs": [
+        ""
+      ]
+    }
+  ],
+  "version": 4
+}

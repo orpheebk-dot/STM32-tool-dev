@@ -13,13 +13,14 @@ Petit driver en C pour piloter les GPIO d'un STM32L152RE en accédant directemen
 ## Prérequis
 
 - Une carte à base de STM32L152RE (les exemples utilisent la Nucleo-L152RE)
-- STM32CubeIDE ou la chaîne `arm-none-eabi-gcc`
-- Les en-têtes CMSIS de la famille STM32L1 (`stm32l152xe.h` et ses dépendances), fournis avec [STM32CubeL1](https://github.com/STMicroelectronics/STM32CubeL1)
+- STM32CubeIDE ou une chaîne de compilation ARM, par exemple `arm-none-eabi-gcc`
+- Les en-têtes CMSIS Core et STM32L1 inclus dans `Drivers/CMSIS`
+- Un fichier de démarrage et un script de liaison adaptés à la carte
 
 ## Installation
 
 1. Copier `gpio_dev.h` dans le dossier des en-têtes du projet (`Inc/`) et `gpio_dev.c` dans celui des sources (`Src/`).
-2. Ajouter les dossiers CMSIS aux chemins d'inclusion.
+2. Ajouter `Drivers/CMSIS/Core/Include` et `Drivers/CMSIS/Device/ST/STM32L1xx/Include` aux chemins d'inclusion.
 3. Inclure le driver avec `#include "gpio_dev.h"`.
 
 ## Exemple : allumer la LED avec le bouton
@@ -64,6 +65,32 @@ gpio_altFunction(GPIOA, GPIO_PIN_2, GPIO_PushPull, GPIO_NoPull);
 ```
 
 Ce code configure uniquement la broche. Le périphérique USART2 reste à configurer séparément.
+
+## Exemples RCC, GPIO et SysTick
+
+`blink_example.c` contient cinq programmes de démonstration pour la Nucleo-L152RE. La LED LD2 utilise **PA5**. Le bouton utilisateur B1 utilise **PC13** : il est au niveau haut au repos et passe au niveau bas lorsqu'on l'appuie. La carte fournit sa résistance externe, donc le code configure PC13 sans pull interne.
+
+### Choisir et compiler un exemple
+
+En haut de `blink_example.c`, modifier `BLINK_EXAMPLE` avec une valeur de `1` à `5`. La valeur par défaut est `4`. Modifier aussi `intervalBetweenFlashesMs` dans `main()` pour changer la durée des phases allumée/éteinte de l'exemple 5 (100 ms par défaut).
+
+Ajouter les fichiers `RCC.c`, `gpio_dev.c`, `systick.c`, `blink_example.c` et `Drivers/CMSIS/Device/ST/STM32L1xx/Source/Templates/system_stm32l1xx.c` au projet. Utiliser les chemins d'inclusion CMSIS indiqués dans la section Installation, ainsi qu'un fichier de démarrage et un script de liaison pour la carte. Le fichier `blink_example.c` définit son propre `main()` et son gestionnaire fort `SysTick_Handler()` : ne pas le compiler en même temps qu'un autre `main()` ou un autre gestionnaire SysTick fort.
+
+### Comportement des exemples
+
+| Valeur | Horloge et méthode d'attente | Fonctionnement de la LED |
+|---|---|---|
+| `1` | MSI à 2,097 MHz ; `SysTick_DelayMs()` | Attente bloquante de 250 ms, puis inversion de PA5. LD2 alterne environ 250 ms allumée et 250 ms éteinte. |
+| `2` | HSI à 16 MHz ; compteur de `SysTick_GetTick()` | Attente non bloquante de 1 000 ms entre chaque inversion. |
+| `3` | HSI avec AHB divisé par 2 ; SysTick alimenté par HCLK/8 | `SysTick_ConfigTicks()` produit un tick de 10 ms ; 25 ticks séparent les inversions (250 ms). |
+| `4` | MSI à 4,194 MHz ; compteur SysTick de 1 ms | LD2 clignote toutes les 500 ms. Chaque nouvel appui, après un anti-rebond non bloquant de 20 ms, inverse immédiatement l'état de la LED. Le calendrier du clignotement périodique continue indépendamment. |
+| `5` | HSI à 16 MHz ; compteur SysTick de 1 ms | LD2 reste allumée au repos. Chaque appui démarre trois clignotements non bloquants, puis la LED revient à l'état allumé. Un nouvel appui pendant la séquence la relance. |
+
+Les deux `switch` de `main()` ont des rôles distincts : le premier règle l'horloge RCC et SysTick ; après vérification de la configuration, le second exécute le comportement choisi. L'exemple 5 utilise `intervalBetweenFlashesMs` comme durée de chaque phase allumée ou éteinte : par défaut, les trois clignotements durent environ 500 ms, puis LD2 reste allumée.
+
+Ces démonstrations couvrent les attentes bloquantes et non bloquantes de SysTick, `SysTick_Init1ms()`, `SysTick_ConfigTicks()`, le compteur logiciel, les sources MSI/HSI et les préscalers RCC. Elles utilisent également les fonctions GPIO pertinentes pour LED et bouton : activation d'horloge, modes entrée/sortie, vitesse, lecture, mise à 1/0 et inversion. Le PLL, les fonctions alternatives et le verrouillage GPIO ne sont pas nécessaires à ces exemples.
+
+La fréquence HCLK est actualisée avec `SystemCoreClockUpdate()` de CMSIS après la configuration RCC ; compiler la source système CMSIS mentionnée ci-dessus. Les licences CMSIS sont conservées dans `Drivers/CMSIS/Core/LICENSE.txt` et `Drivers/CMSIS/Device/ST/STM32L1xx/LICENSE.md`.
 
 ## API
 
